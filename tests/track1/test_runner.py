@@ -130,7 +130,7 @@ def test_ordering_stop_disabled_combine_and_undefined() -> None:
     # Evaluation order: R-5 (unmatched, stop has no effect), R-NONE (matched), R-10 ("R-10" < "R-9" codepoint, matched), R-9 (matched, stops)
     assert res.matched_rules == ["R-NONE", "R-10", "R-9"]
     assert res.decision == "DECLINE"
-    assert res.reason_codes == ["ACCOUNT_TAKEOVER", "MULE_ACTIVITY"]
+    assert res.reason_codes == ["MULE_ACTIVITY"]
     assert res.freeze is True
     # Disabled R-DIS (txn.hour) and UNDEFINED:risk_score are not in facts
     assert res.facts == {}

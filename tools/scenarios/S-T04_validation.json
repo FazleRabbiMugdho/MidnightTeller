@@ -1,0 +1,146 @@
+{
+  "night": "S-T04",
+  "waves": [],
+  "deliveries": [
+    {
+      "wave": "seq",
+      "event": {
+        "session_id": "S-T04",
+        "seq": 1,
+        "ts": "2026-12-10T22:00:00+06:00",
+        "received_at": "2026-12-10T22:00:00+06:00",
+        "type": "SESSION_START",
+        "config": {
+          "night_start": "2026-12-10T22:00:00+06:00",
+          "night_end": "2026-12-11T04:00:00+06:00",
+          "hold_capacity_per_hour": 5,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {"account_id": "A-1", "customer_id": "C-1", "balance": 10000}
+          ],
+          "rules": {
+            "version": "R-1",
+            "default": {"decision": "APPROVE", "reason": "NONE"},
+            "rules": []
+          }
+        }
+      },
+      "status": 200,
+      "body": {"decision": "ACK", "reason_codes": ["NONE"], "matched_rules": [], "actions": []}
+    },
+    {
+      "wave": "seq",
+      "raw_body": "{not valid json",
+      "status": 400,
+      "body": {"error": "MALFORMED_JSON"}
+    },
+    {
+      "wave": "seq",
+      "event": {
+        "session_id": "S-T04",
+        "seq": 2,
+        "ts": "2026-12-10T22:05:00+06:00",
+        "received_at": "2026-12-10T22:05:00+06:00",
+        "type": "WIRE_TRANSFER"
+      },
+      "status": 400,
+      "body": {"error": "UNKNOWN_TYPE"}
+    },
+    {
+      "wave": "seq",
+      "event": {
+        "session_id": "S-T04",
+        "seq": 2,
+        "ts": "2026-12-10T22:05:00+06:00",
+        "received_at": "2026-12-10T22:05:00+06:00",
+        "type": "TRANSFER",
+        "customer": {"id": "C-1", "segment": "SALARIED", "age_band": "26-35", "account_age_days": 365, "last_active_days": 1, "avg_monthly_out": 30000, "home_geo": "Dhaka"},
+        "account_id": "A-1",
+        "amount": 500,
+        "rail": "NPSB",
+        "device_id": "D-1",
+        "geo": "Dhaka",
+        "counterparty": {"account_id": "X-1", "bank": "DBBL", "name": "Test"}
+      },
+      "status": 400,
+      "body": {"error": "MISSING_FIELD"}
+    },
+    {
+      "wave": "seq",
+      "event": {
+        "session_id": "S-T04",
+        "seq": 2,
+        "ts": "2026-12-10T22:05:00+06:00",
+        "received_at": "2026-12-10T22:05:00+06:00",
+        "type": "BILL_PAY",
+        "customer": {"id": "C-1", "segment": "SALARIED", "age_band": "26-35", "account_age_days": 365, "last_active_days": 1, "avg_monthly_out": 30000, "home_geo": "Dhaka"},
+        "account_id": "A-1",
+        "amount": 0,
+        "biller_category": "INTERNET"
+      },
+      "status": 400,
+      "body": {"error": "INVALID_FIELD"}
+    },
+    {
+      "wave": "seq",
+      "event": {
+        "session_id": "S-UNKNOWN-999",
+        "seq": 2,
+        "ts": "2026-12-10T22:05:00+06:00",
+        "received_at": "2026-12-10T22:05:00+06:00",
+        "type": "BILL_PAY",
+        "customer": {"id": "C-1", "segment": "SALARIED", "age_band": "26-35", "account_age_days": 365, "last_active_days": 1, "avg_monthly_out": 30000, "home_geo": "Dhaka"},
+        "account_id": "A-1",
+        "amount": 500,
+        "biller_category": "INTERNET"
+      },
+      "status": 400,
+      "body": {"error": "UNKNOWN_SESSION"}
+    },
+    {
+      "wave": "seq",
+      "event": {
+        "session_id": "S-T04",
+        "seq": 2,
+        "ts": "2026-12-10T22:05:00+06:00",
+        "received_at": "2026-12-10T22:05:00+06:00",
+        "type": "BILL_PAY",
+        "customer": {"id": "C-1", "segment": "SALARIED", "age_band": "26-35", "account_age_days": 365, "last_active_days": 1, "avg_monthly_out": 30000, "home_geo": "Dhaka"},
+        "account_id": "A-999",
+        "amount": 500,
+        "biller_category": "INTERNET"
+      },
+      "status": 400,
+      "body": {"error": "UNKNOWN_ACCOUNT"}
+    },
+    {
+      "wave": "seq",
+      "event": {
+        "session_id": "S-T04",
+        "seq": 2,
+        "ts": "2026-12-10T22:05:00+06:00",
+        "received_at": "2026-12-10T22:05:02+06:00",
+        "type": "BILL_PAY",
+        "customer": {"id": "C-1", "segment": "SALARIED", "age_band": "26-35", "account_age_days": 365, "last_active_days": 1, "avg_monthly_out": 30000, "home_geo": "Dhaka"},
+        "account_id": "A-1",
+        "amount": 1000,
+        "biller_category": "INTERNET",
+        "debug_tag": "ok"
+      },
+      "status": 200,
+      "body": {"decision": "APPROVE", "reason_codes": ["NONE"], "matched_rules": [], "actions": [], "balance_after": 9000, "facts": {}}
+    },
+    {
+      "wave": "seq",
+      "event": {
+        "session_id": "S-T04",
+        "seq": 3,
+        "ts": "2026-12-10T22:10:00+06:00",
+        "received_at": "2026-12-10T22:10:00+06:00",
+        "type": "SESSION_END"
+      },
+      "status": 200,
+      "body": {"decision": "ACK", "reason_codes": ["NONE"], "matched_rules": [], "actions": []}
+    }
+  ]
+}

@@ -33,6 +33,7 @@ testpaths = ["tests"]
 pythonpath = ["."]
 markers = [
     "night0: Night 0 exact fixture replay",
+    "live: needs real LLM API keys and spends credits",
     "facts: Facts & features dimension (18 marks)",
     "rules: Rule engine & NL compilation dimension (14 marks)",
     "concurrency: Concurrency / rush hour dimension (12 marks)",

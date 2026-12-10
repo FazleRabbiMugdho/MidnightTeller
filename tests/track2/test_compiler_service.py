@@ -82,6 +82,54 @@ async def test_primary_fail_then_fallback_succeeds() -> None:
     assert body.stop is True
 
 
+async def test_slow_primary_is_hedged_by_fallback() -> None:
+    client = LLMCompilerClient(primary_model="openai/gpt-4.1-mini", fallback_model="google/gemini-2.5-flash")
+    client._clients["openai/gpt-4.1-mini"] = "slow_primary"
+    client._clients["google/gemini-2.5-flash"] = "fast_fallback"
+
+    async def _fake_call(model: str, cli, messages, timeout_s: float) -> LLMRule:
+        if cli == "slow_primary":
+            await asyncio.sleep(timeout_s)
+            raise asyncio.TimeoutError
+        return LLMRule(
+            root="n0",
+            nodes=[LLMNode(id="n0", kind="leaf", fact="event.amount", op="gte", value_json="5000")],
+            decision="HOLD",
+            reason="MULE_ACTIVITY",
+            freeze=False,
+            stop=True,
+        )
+
+    client._call_provider = _fake_call  # type: ignore[method-assign]
+    t0 = monotonic()
+    body, src, errs = await client.compile_one(_SAMPLE_TEXT, t0 + 5.5)
+    assert (src, errs) == ("llm:google/gemini-2.5-flash", [])
+    assert body is not None
+    assert monotonic() - t0 < 3.0  # fallback launched at the 2.0 s hedge, not after primary's timeout
+
+
+async def test_fast_failures_retry_within_budget() -> None:
+    client = LLMCompilerClient(primary_model="openai/gpt-4.1-mini", fallback_model="google/gemini-2.5-flash")
+    client._clients["openai/gpt-4.1-mini"] = "p"
+    client._clients["google/gemini-2.5-flash"] = "f"
+    calls: list[str] = []
+
+    async def _fake_call(model: str, cli, messages, timeout_s: float) -> LLMRule:
+        calls.append(cli)
+        if len(calls) <= 2:
+            raise RuntimeError("503 UNAVAILABLE")
+        return LLMRule(
+            root="n0",
+            nodes=[LLMNode(id="n0", kind="leaf", fact="event.amount", op="gte", value_json="5000")],
+            decision="HOLD", reason="MULE_ACTIVITY", freeze=False, stop=True,
+        )
+
+    client._call_provider = _fake_call  # type: ignore[method-assign]
+    body, src, errs = await client.compile_one(_SAMPLE_TEXT, monotonic() + 5.5)
+    assert calls == ["p", "f", "p"]
+    assert (body is not None, src, errs) == (True, "llm:openai/gpt-4.1-mini", [])
+
+
 async def test_a5_fallback_and_422_without_previous() -> None:
     async def _fail(text: str, deadline: float):
         return None, "failed", ["timeout"]

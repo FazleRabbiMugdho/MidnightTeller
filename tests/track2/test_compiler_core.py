@@ -174,6 +174,9 @@ def test_validate_compiled_night0_and_error_cases(caplog: pytest.LogCaptureFixtu
 
     # Descriptive feature window / extra prose digits log warning, 0 hard errors
     assert -35 not in extract_text_numbers("aged 26-35 with 4 kinds in 10 minutes")
+    # Sentence-final numbers count; decimals do not leak their parts.
+    assert extract_text_numbers("amount is more than 50000. Then -5.") == [50000, -5]
+    assert extract_text_numbers("ratio 1.5 here") == []
     with caplog.at_level(logging.WARNING):
         errs = validate_compiled(
             "If the number of outgoing payments (4 kinds) in the 10 minutes before this one is 1 or more, then hold it for the analysts as mule activity, and keep checking the rest.",

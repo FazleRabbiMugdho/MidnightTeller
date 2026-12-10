@@ -19,6 +19,9 @@ from app.contracts.rules import RuleBody, Then
 
 logger = logging.getLogger(__name__)
 
+# Seconds after compile start at which tier N (primary, fallback, tertiary) launches if no earlier tier has answered.
+_HEDGE_DELAYS_S = (0.0, 2.0, 3.0)
+
 
 def _ensure_provider_env(model: str, openai_key: str | None, google_key: str | None) -> None:
     """Populate provider API key env vars from Settings if not already exported."""
@@ -161,13 +164,44 @@ class LLMCompilerClient:
             return None, errors
         return RuleBody(when=cond, then=then, stop=stop), []
 
+    async def _attempt(
+        self,
+        model: str,
+        client: Any,
+        text: str,
+        messages: list[dict[str, str]],
+        deadline: float,
+        repair: bool,
+    ) -> tuple[RuleBody | None, list[str]]:
+        """One provider: call, validate, and (primary only) one repair round, all within `deadline`."""
+        llm_rule = await self._call_provider(model, client, messages, deadline - monotonic())
+        body, errs = self._finalize_llm_rule(text, llm_rule)
+        if body is not None or not repair or deadline - monotonic() <= 1.5:
+            return body, errs
+        repair_messages = [
+            *messages,
+            {"role": "assistant", "content": llm_rule.model_dump_json()},
+            {
+                "role": "user",
+                "content": "Validation failed. Fix ONLY these errors and output a corrected LLMRule:\n- "
+                + "\n- ".join(errs),
+            },
+        ]
+        llm_rule_2 = await self._call_provider(model, client, repair_messages, deadline - monotonic())
+        return self._finalize_llm_rule(text, llm_rule_2)
+
     async def compile_one(
         self,
         text: str,
         deadline: float,
         validator_feedback: list[str] | None = None,
     ) -> tuple[RuleBody | None, str, list[str]]:
-        """Compile a single rule text within `deadline` using primary -> repair -> fallback."""
+        """Compile one rule within `deadline`, hedging primary -> fallback -> tertiary.
+
+        A sequential chain cannot fit a 5.5 s budget when one call takes 3-5 s, so each
+        next provider starts after its hedge delay, or at once when an earlier one fails.
+        The first valid result wins; the rest are cancelled.
+        """
         messages: list[dict[str, str]] = [
             {"role": "system", "content": build_system_prompt()},
             {"role": "user", "content": build_user_prompt(text)},
@@ -181,86 +215,65 @@ class LLMCompilerClient:
                 }
             )
 
-        last_errors: list[str] = []
-        primary = self._get_client(self.primary_model)
-        if primary is not None:
-            rem = deadline - monotonic()
-            if rem > 0.2:
-                try:
-                    llm_rule = await self._call_provider(
-                        self.primary_model,
-                        primary,
-                        messages,
-                        min(self.call_timeout_s, rem),
-                    )
-                    body, errs = self._finalize_llm_rule(text, llm_rule)
-                    if body is not None:
-                        return body, f"llm:{self.primary_model}", []
-                    last_errors = errs
-
-                    # Single repair attempt on primary if sufficient budget remains
-                    rem = deadline - monotonic()
-                    if rem > 1.5:
-                        repair_messages = [
-                            *messages,
-                            {"role": "assistant", "content": llm_rule.model_dump_json()},
-                            {
-                                "role": "user",
-                                "content": "Validation failed. Fix ONLY these errors and output a corrected LLMRule:\n- "
-                                + "\n- ".join(errs),
-                            },
-                        ]
-                        llm_rule_2 = await self._call_provider(
-                            self.primary_model,
-                            primary,
-                            repair_messages,
-                            min(self.call_timeout_s, rem),
-                        )
-                        body2, errs2 = self._finalize_llm_rule(text, llm_rule_2)
-                        if body2 is not None:
-                            return body2, f"llm:{self.primary_model}", []
-                        last_errors = errs2
-                except Exception as exc:
-                    logger.warning("Primary LLM (%s) failed: %s", self.primary_model, exc)
-                    last_errors = [f"Primary LLM error: {exc}"]
-        else:
-            last_errors = [f"Primary LLM client unavailable ({self.primary_model})"]
-
-        fallback = self._get_client(self.fallback_model)
-        rem = deadline - monotonic()
-        if fallback is not None and rem > 0.8:
-            try:
-                llm_fb = await self._call_provider(
-                    self.fallback_model,
-                    fallback,
-                    messages,
-                    min(self.call_timeout_s, rem),
-                )
-                body_fb, errs_fb = self._finalize_llm_rule(text, llm_fb)
-                if body_fb is not None:
-                    return body_fb, f"llm:{self.fallback_model}", []
-                last_errors = errs_fb
-            except Exception as exc:
-                logger.warning("Fallback LLM (%s) failed: %s", self.fallback_model, exc)
-                last_errors = [f"Fallback LLM error: {exc}"]
-
+        labels = {self.primary_model: "Primary", self.fallback_model: "Fallback"}
         if self.tertiary_model:
-            tertiary = self._get_client(self.tertiary_model)
-            rem = deadline - monotonic()
-            if tertiary is not None and rem > 0.8:
-                try:
-                    llm_t = await self._call_provider(
-                        self.tertiary_model,
-                        tertiary,
-                        messages,
-                        min(self.call_timeout_s, rem),
-                    )
-                    body_t, errs_t = self._finalize_llm_rule(text, llm_t)
-                    if body_t is not None:
-                        return body_t, f"llm:{self.tertiary_model}", []
-                    last_errors = errs_t
-                except Exception as exc:
-                    logger.warning("Tertiary LLM (%s) failed: %s", self.tertiary_model, exc)
-                    last_errors = [f"Tertiary LLM error: {exc}"]
+            labels.setdefault(self.tertiary_model, "Tertiary")
+        tiers: list[tuple[str, Any]] = []
+        last_errors: list[str] = []
+        for model in labels:
+            client = self._get_client(model)
+            if client is not None:
+                tiers.append((model, client))
+            elif model == self.primary_model:
+                last_errors = [f"Primary LLM client unavailable ({model})"]
+        if not tiers:
+            return None, "failed", last_errors or ["No LLM provider succeeded"]
+
+        t0 = monotonic()
+        pending: dict[asyncio.Task[tuple[RuleBody | None, list[str]]], str] = {}
+        next_idx = 0
+
+        def _launch() -> None:
+            nonlocal next_idx
+            model, client = tiers[next_idx % len(tiers)]
+            next_idx += 1
+            task = asyncio.create_task(
+                self._attempt(model, client, text, messages, deadline, repair=next_idx == 1)
+            )
+            pending[task] = model
+
+        try:
+            _launch()
+            while pending:
+                now = monotonic()
+                if now >= deadline:
+                    last_errors = last_errors or ["Compile budget exhausted"]
+                    break
+                wait_s = deadline - now
+                if next_idx < len(tiers):
+                    wait_s = min(wait_s, max(0.0, t0 + _HEDGE_DELAYS_S[next_idx] - now))
+                done, _ = await asyncio.wait(pending, timeout=wait_s, return_when=asyncio.FIRST_COMPLETED)
+                for task in done:
+                    model = pending.pop(task)
+                    try:
+                        body, errs = task.result()
+                    except Exception as exc:
+                        logger.warning("%s LLM (%s) failed: %r", labels[model], model, exc)
+                        body, errs = None, [f"{labels[model]} LLM error: {exc!r}"]
+                    else:
+                        if body is None:
+                            logger.warning("%s LLM (%s) rejected: %s", labels[model], model, "; ".join(errs))
+                    if body is not None:
+                        return body, f"llm:{model}", []
+                    last_errors = errs
+                hedge_due = next_idx < len(tiers) and monotonic() >= t0 + _HEDGE_DELAYS_S[next_idx]
+                if next_idx < len(tiers) and (done or hedge_due or not pending):
+                    _launch()
+                elif not pending and next_idx < 2 * len(tiers) and deadline - monotonic() > 1.0:
+                    # Every tier failed fast (bad output, 5xx): LLM output varies, so retry while budget remains.
+                    _launch()
+        finally:
+            for task in pending:
+                task.cancel()
 
         return None, "failed", last_errors or ["No LLM provider succeeded"]

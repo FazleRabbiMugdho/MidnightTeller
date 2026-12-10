@@ -1,0 +1,135 @@
+{
+  "night": "S-T05",
+  "waves": [],
+  "deliveries": [
+    {
+      "wave": "seq",
+      "event": {
+        "session_id": "S-T05",
+        "seq": 1,
+        "ts": "2026-12-10T22:00:00+06:00",
+        "received_at": "2026-12-10T22:00:00+06:00",
+        "type": "SESSION_START",
+        "config": {
+          "night_start": "2026-12-10T22:00:00+06:00",
+          "night_end": "2026-12-11T04:00:00+06:00",
+          "hold_capacity_per_hour": 5,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {"account_id": "A-1", "customer_id": "C-1", "balance": 100000}
+          ],
+          "rules": {
+            "version": "R-1",
+            "default": {"decision": "APPROVE", "reason": "NONE"},
+            "rules": [
+              {
+                "id": "R-DIS",
+                "priority": 5,
+                "enabled": false,
+                "text": "If the hour a clock in Dhaka showed when the event happened is 22 or more, then decline it as card testing, and don't check any further rules."
+              },
+              {
+                "id": "R-TYPE-MISMATCH",
+                "priority": 10,
+                "enabled": true,
+                "text": "If whether the payee is new equals the number 1, then decline it as card testing, and don't check any further rules."
+              },
+              {
+                "id": "R-NOT-MEMO",
+                "priority": 20,
+                "enabled": true,
+                "text": "If both it is not the case that the memo is missing or null and the memo contains any of these, ignoring case: \"বিকাশ\", \"Cash\", then hold it for the analysts as mule activity, and keep checking the rest."
+              },
+              {
+                "id": "R-WIN-INC",
+                "priority": 30,
+                "enabled": true,
+                "text": "If both the sum of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one, including this one, is 25000 Taka or more and the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is at least 1, then hold it for the analysts as a dormant reactivation, and don't check any further rules."
+              },
+              {
+                "id": "R-UNDEF",
+                "priority": 40,
+                "enabled": true,
+                "text": "If the customer's external risk score is 50 or more, then decline it as an account takeover, and don't check any further rules."
+              }
+            ]
+          }
+        }
+      },
+      "status": 200,
+      "body": {"decision": "ACK", "reason_codes": ["NONE"], "matched_rules": [], "actions": []}
+    },
+    {
+      "wave": "seq",
+      "event": {
+        "session_id": "S-T05",
+        "seq": 2,
+        "ts": "2026-12-10T22:01:00+06:00",
+        "received_at": "2026-12-10T22:01:02+06:00",
+        "type": "TRANSFER",
+        "customer": {"id": "C-1", "segment": "SALARIED", "age_band": "26-35", "account_age_days": 365, "last_active_days": 1, "avg_monthly_out": 30000, "home_geo": "Dhaka"},
+        "account_id": "A-1",
+        "amount": 10000,
+        "rail": "NPSB",
+        "device_id": "D-1",
+        "geo": "Dhaka",
+        "counterparty": {"account_id": "X-1", "bank": "BRAC", "name": "Alpha", "first_seen": null},
+        "memo": null
+      },
+      "status": 200,
+      "body": {"decision": "APPROVE", "reason_codes": ["NONE"], "matched_rules": [], "actions": [], "balance_after": 90000, "facts": {"counterparty.is_new": true, "f.out_sum_30m_inc": 10000, "f.out_count_10m": 0}}
+    },
+    {
+      "wave": "seq",
+      "event": {
+        "session_id": "S-T05",
+        "seq": 3,
+        "ts": "2026-12-10T22:11:00+06:00",
+        "received_at": "2026-12-10T22:11:02+06:00",
+        "type": "TRANSFER",
+        "customer": {"id": "C-1", "segment": "SALARIED", "age_band": "26-35", "account_age_days": 365, "last_active_days": 1, "avg_monthly_out": 30000, "home_geo": "Dhaka"},
+        "account_id": "A-1",
+        "amount": 15000,
+        "rail": "NPSB",
+        "device_id": "D-1",
+        "geo": "Dhaka",
+        "counterparty": {"account_id": "X-1", "bank": "BRAC", "name": "Alpha", "first_seen": null},
+        "memo": "urgent cash"
+      },
+      "status": 200,
+      "body": {"decision": "HOLD", "reason_codes": ["MULE_ACTIVITY", "DORMANT_REACTIVATION"], "matched_rules": ["R-NOT-MEMO", "R-WIN-INC"], "actions": [], "balance_after": 75000, "facts": {"counterparty.is_new": true, "f.out_sum_30m_inc": 25000, "f.out_count_10m": 1}}
+    },
+    {
+      "wave": "seq",
+      "event": {
+        "session_id": "S-T05",
+        "seq": 4,
+        "ts": "2026-12-10T22:21:01+06:00",
+        "received_at": "2026-12-10T22:21:02+06:00",
+        "type": "TRANSFER",
+        "customer": {"id": "C-1", "segment": "SALARIED", "age_band": "26-35", "account_age_days": 365, "last_active_days": 1, "avg_monthly_out": 30000, "home_geo": "Dhaka"},
+        "account_id": "A-1",
+        "amount": 5000,
+        "rail": "NPSB",
+        "device_id": "D-1",
+        "geo": "Dhaka",
+        "counterparty": {"account_id": "X-1", "bank": "BRAC", "name": "Alpha", "first_seen": "2026-12-01"},
+        "memo": "বিকাশ fee"
+      },
+      "status": 200,
+      "body": {"decision": "HOLD", "reason_codes": ["MULE_ACTIVITY"], "matched_rules": ["R-NOT-MEMO"], "actions": [], "balance_after": 70000, "facts": {"counterparty.is_new": false, "f.out_sum_30m_inc": 30000, "f.out_count_10m": 0}}
+    },
+    {
+      "wave": "seq",
+      "event": {
+        "session_id": "S-T05",
+        "seq": 5,
+        "ts": "2026-12-10T22:25:00+06:00",
+        "received_at": "2026-12-10T22:25:00+06:00",
+        "type": "SESSION_END"
+      },
+      "status": 200,
+      "body": {"decision": "ACK", "reason_codes": ["NONE"], "matched_rules": [], "actions": []}
+    }
+  ]
+}

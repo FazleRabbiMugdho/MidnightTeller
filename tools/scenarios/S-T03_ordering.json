@@ -1,0 +1,167 @@
+{
+  "night": "S-T03",
+  "waves": [{"kind": "ooo", "order": [4, 3, 2]}],
+  "deliveries": [
+    {
+      "wave": "seq",
+      "event": {
+        "session_id": "S-T03",
+        "seq": 1,
+        "ts": "2026-12-10T22:00:00+06:00",
+        "received_at": "2026-12-10T22:00:00+06:00",
+        "type": "SESSION_START",
+        "config": {
+          "night_start": "2026-12-10T22:00:00+06:00",
+          "night_end": "2026-12-11T04:00:00+06:00",
+          "hold_capacity_per_hour": 5,
+          "gap_timeout_ms": 400,
+          "accounts": [
+            {"account_id": "A-1", "customer_id": "C-1", "balance": 10000}
+          ],
+          "rules": {
+            "version": "R-1",
+            "default": {"decision": "APPROVE", "reason": "NONE"},
+            "rules": [
+              {
+                "id": "R-OUT",
+                "priority": 10,
+                "enabled": true,
+                "text": "If the customer has failed to log in 1 or more times in the 30 minutes before this event, then hold it for the analysts as an account takeover, and don't check any further rules."
+              }
+            ]
+          }
+        }
+      },
+      "status": 200,
+      "body": {"decision": "ACK", "reason_codes": ["NONE"], "matched_rules": [], "actions": []}
+    },
+    {
+      "wave": "ooo",
+      "block": 0,
+      "event": {
+        "session_id": "S-T03",
+        "seq": 4,
+        "ts": "2026-12-10T22:05:00+06:00",
+        "received_at": "2026-12-10T22:05:01+06:00",
+        "type": "BILL_PAY",
+        "customer": {"id": "C-1", "segment": "SALARIED", "age_band": "26-35", "account_age_days": 365, "last_active_days": 1, "avg_monthly_out": 30000, "home_geo": "Dhaka"},
+        "account_id": "A-1",
+        "amount": 1000,
+        "biller_category": "GAS"
+      },
+      "status": 200,
+      "body": {"decision": "HOLD", "reason_codes": ["ACCOUNT_TAKEOVER"], "matched_rules": ["R-OUT"], "actions": [], "balance_after": 9000, "facts": {"f.failed_logins_30m": 1}}
+    },
+    {
+      "wave": "ooo",
+      "block": 0,
+      "event": {
+        "session_id": "S-T03",
+        "seq": 3,
+        "ts": "2026-12-10T22:03:00+06:00",
+        "received_at": "2026-12-10T22:05:05+06:00",
+        "type": "LOGIN",
+        "customer": {"id": "C-1", "segment": "SALARIED", "age_band": "26-35", "account_age_days": 365, "last_active_days": 1, "avg_monthly_out": 30000, "home_geo": "Dhaka"},
+        "device_id": "D-1",
+        "geo": "Dhaka",
+        "success": false
+      },
+      "status": 200,
+      "body": {"decision": "ACK", "reason_codes": ["NONE"], "matched_rules": [], "actions": []}
+    },
+    {
+      "wave": "ooo",
+      "block": 0,
+      "event": {
+        "session_id": "S-T03",
+        "seq": 2,
+        "ts": "2026-12-10T22:02:00+06:00",
+        "received_at": "2026-12-10T22:05:08+06:00",
+        "type": "LOGIN",
+        "customer": {"id": "C-1", "segment": "SALARIED", "age_band": "26-35", "account_age_days": 365, "last_active_days": 1, "avg_monthly_out": 30000, "home_geo": "Dhaka"},
+        "device_id": "D-1",
+        "geo": "Dhaka",
+        "success": true
+      },
+      "status": 200,
+      "body": {"decision": "ACK", "reason_codes": ["NONE"], "matched_rules": [], "actions": []}
+    },
+    {
+      "wave": "seq",
+      "event": {
+        "session_id": "S-T03",
+        "seq": 4,
+        "ts": "2026-12-10T22:05:00+06:00",
+        "received_at": "2026-12-10T22:06:00+06:00",
+        "type": "BILL_PAY",
+        "customer": {"id": "C-1", "segment": "SALARIED", "age_band": "26-35", "account_age_days": 365, "last_active_days": 1, "avg_monthly_out": 30000, "home_geo": "Dhaka"},
+        "account_id": "A-1",
+        "amount": 1000,
+        "biller_category": "GAS"
+      },
+      "status": 200,
+      "body": {"decision": "HOLD", "reason_codes": ["ACCOUNT_TAKEOVER"], "matched_rules": ["R-OUT"], "actions": [], "balance_after": 9000, "facts": {"f.failed_logins_30m": 1}}
+    },
+    {
+      "wave": "seq",
+      "event": {
+        "session_id": "S-T03",
+        "seq": 4,
+        "ts": "2026-12-10T22:05:00+06:00",
+        "received_at": "2026-12-10T22:06:05+06:00",
+        "type": "BILL_PAY",
+        "customer": {"id": "C-1", "segment": "SALARIED", "age_band": "26-35", "account_age_days": 365, "last_active_days": 1, "avg_monthly_out": 30000, "home_geo": "Dhaka"},
+        "account_id": "A-1",
+        "amount": 1001,
+        "biller_category": "GAS"
+      },
+      "status": 409,
+      "body": {"error": "PAYLOAD_MISMATCH"}
+    },
+    {
+      "wave": "seq",
+      "event": {
+        "session_id": "S-T03",
+        "seq": 6,
+        "ts": "2026-12-10T22:08:00+06:00",
+        "received_at": "2026-12-10T22:08:02+06:00",
+        "type": "BILL_PAY",
+        "customer": {"id": "C-1", "segment": "SALARIED", "age_band": "26-35", "account_age_days": 365, "last_active_days": 1, "avg_monthly_out": 30000, "home_geo": "Dhaka"},
+        "account_id": "A-1",
+        "amount": 500,
+        "biller_category": "WATER"
+      },
+      "status": 200,
+      "body": {"decision": "HOLD", "reason_codes": ["ACCOUNT_TAKEOVER"], "matched_rules": ["R-OUT"], "actions": [], "balance_after": 8500, "facts": {"f.failed_logins_30m": 1}}
+    },
+    {
+      "wave": "seq",
+      "sleep_before_ms": 100,
+      "event": {
+        "session_id": "S-T03",
+        "seq": 5,
+        "ts": "2026-12-10T22:07:00+06:00",
+        "received_at": "2026-12-10T22:09:00+06:00",
+        "type": "LOGIN",
+        "customer": {"id": "C-1", "segment": "SALARIED", "age_band": "26-35", "account_age_days": 365, "last_active_days": 1, "avg_monthly_out": 30000, "home_geo": "Dhaka"},
+        "device_id": "D-1",
+        "geo": "Dhaka",
+        "success": false
+      },
+      "status": 409,
+      "body": {"error": "STALE_SEQ"}
+    },
+    {
+      "wave": "seq",
+      "event": {
+        "session_id": "S-T03",
+        "seq": 7,
+        "ts": "2026-12-10T22:10:00+06:00",
+        "received_at": "2026-12-10T22:10:00+06:00",
+        "type": "SESSION_END"
+      },
+      "status": 200,
+      "body": {"decision": "ACK", "reason_codes": ["NONE"], "matched_rules": [], "actions": []}
+    }
+  ]
+}

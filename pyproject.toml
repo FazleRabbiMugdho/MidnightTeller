@@ -31,3 +31,15 @@ dev = [
 asyncio_mode = "auto"
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = [
+    "night0: Night 0 exact fixture replay",
+    "facts: Facts & features dimension (18 marks)",
+    "rules: Rule engine & NL compilation dimension (14 marks)",
+    "concurrency: Concurrency / rush hour dimension (12 marks)",
+    "ooo: Out-of-order & gap handling dimension (12 marks)",
+    "verdicts: Consequences / Taka saved & analyst verdicts dimension (12 marks)",
+    "ledger: Ledger, hold capacity & freeze dimension (10 marks)",
+    "idempotency: Idempotency dimension (9 marks)",
+    "validation: Validation dimension (7 marks)",
+    "isolation: Isolation dimension (6 marks)",
+]

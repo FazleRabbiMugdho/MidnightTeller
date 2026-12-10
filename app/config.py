@@ -13,8 +13,11 @@ class Settings(BaseSettings):
     supabase_service_role_key: str | None = None
     openai_api_key: str | None = None
     google_api_key: str | None = None
+    groq_api_key: str | None = None
+    openrouter_api_key: str | None = None
     llm_model: str = "openai/gpt-4.1-mini"
     llm_fallback_model: str = "google/gemini-2.5-flash"
+    llm_tertiary_model: str | None = None
     compile_budget_s: float = 5.5
     llm_call_timeout_s: float = 4.0
     supabase_timeout_s: float = 0.3

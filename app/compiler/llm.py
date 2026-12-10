@@ -7,6 +7,7 @@ from time import monotonic
 from typing import Any
 
 import instructor
+from openai import AsyncOpenAI
 
 from app.compiler.convert import ConversionError, nodes_to_condition
 from app.compiler.outcome import parse_outcome
@@ -21,45 +22,77 @@ logger = logging.getLogger(__name__)
 
 def _ensure_provider_env(model: str, openai_key: str | None, google_key: str | None) -> None:
     """Populate provider API key env vars from Settings if not already exported."""
-    if model.startswith("openai/") and openai_key and not os.environ.get("OPENAI_API_KEY"):
-        os.environ["OPENAI_API_KEY"] = openai_key
+    if model.startswith("openai/") and openai_key:
+        if not os.environ.get("OPENAI_API_KEY"):
+            os.environ["OPENAI_API_KEY"] = openai_key
+        if openai_key.startswith("sk-or-v1-") and not os.environ.get("OPENAI_BASE_URL"):
+            os.environ["OPENAI_BASE_URL"] = "https://openrouter.ai/api/v1"
     elif model.startswith("google/") and google_key and not os.environ.get("GOOGLE_API_KEY"):
         os.environ["GOOGLE_API_KEY"] = google_key
 
 
-def _has_key_for_model(model: str, openai_key: str | None, google_key: str | None) -> bool:
+def _has_key_for_model(
+    model: str,
+    openai_key: str | None,
+    google_key: str | None,
+    groq_key: str | None = None,
+    openrouter_key: str | None = None,
+) -> bool:
+    if model.startswith("groq/"):
+        return bool(groq_key or os.environ.get("GROQ_API_KEY"))
+    if model.startswith("openrouter/"):
+        return bool(openrouter_key or openai_key or os.environ.get("OPENROUTER_API_KEY") or os.environ.get("OPENAI_API_KEY"))
     if model.startswith("openai/"):
         return bool(openai_key or os.environ.get("OPENAI_API_KEY"))
     if model.startswith("google/"):
         return bool(google_key or os.environ.get("GOOGLE_API_KEY"))
-    return bool(openai_key or google_key)
+    return bool(groq_key or google_key or openrouter_key or openai_key)
 
 
 class LLMCompilerClient:
-    """Lazy async LLM client wrapping primary/fallback providers via instructor."""
+    """Lazy async LLM client wrapping primary/fallback/tertiary providers via instructor."""
 
     def __init__(
         self,
         primary_model: str | None = None,
         fallback_model: str | None = None,
+        tertiary_model: str | None = None,
         call_timeout_s: float | None = None,
     ) -> None:
         settings = get_settings()
         self.primary_model = primary_model or settings.llm_model
         self.fallback_model = fallback_model or settings.llm_fallback_model
+        self.tertiary_model = tertiary_model or settings.llm_tertiary_model
         self.call_timeout_s = call_timeout_s or settings.llm_call_timeout_s
         self._openai_key = settings.openai_api_key
         self._google_key = settings.google_api_key
+        self._groq_key = settings.groq_api_key
+        self._openrouter_key = settings.openrouter_api_key
         self._clients: dict[str, Any] = {}
 
     def _get_client(self, model: str) -> Any | None:
         if model in self._clients:
             return self._clients[model]
-        if not _has_key_for_model(model, self._openai_key, self._google_key):
+        if not _has_key_for_model(
+            model,
+            self._openai_key,
+            self._google_key,
+            self._groq_key,
+            self._openrouter_key,
+        ):
             return None
-        _ensure_provider_env(model, self._openai_key, self._google_key)
         try:
-            client = instructor.from_provider(model, async_client=True)
+            if model.startswith("groq/"):
+                key = self._groq_key or os.environ.get("GROQ_API_KEY")
+                raw = AsyncOpenAI(api_key=key, base_url="https://api.groq.com/openai/v1")
+                client = instructor.from_openai(raw, model=model.removeprefix("groq/"))
+            elif model.startswith("openrouter/"):
+                key = self._openrouter_key or self._openai_key or os.environ.get("OPENROUTER_API_KEY") or os.environ.get("OPENAI_API_KEY")
+                raw = AsyncOpenAI(api_key=key, base_url="https://openrouter.ai/api/v1")
+                client = instructor.from_openai(raw, model=model.removeprefix("openrouter/"))
+            else:
+                _ensure_provider_env(model, self._openai_key, self._google_key)
+                client = instructor.from_provider(model, async_client=True)
         except Exception as exc:
             logger.warning("Failed to initialize instructor client for %s: %s", model, exc)
             return None
@@ -206,5 +239,24 @@ class LLMCompilerClient:
             except Exception as exc:
                 logger.warning("Fallback LLM (%s) failed: %s", self.fallback_model, exc)
                 last_errors = [f"Fallback LLM error: {exc}"]
+
+        if self.tertiary_model:
+            tertiary = self._get_client(self.tertiary_model)
+            rem = deadline - monotonic()
+            if tertiary is not None and rem > 0.8:
+                try:
+                    llm_t = await self._call_provider(
+                        self.tertiary_model,
+                        tertiary,
+                        messages,
+                        min(self.call_timeout_s, rem),
+                    )
+                    body_t, errs_t = self._finalize_llm_rule(text, llm_t)
+                    if body_t is not None:
+                        return body_t, f"llm:{self.tertiary_model}", []
+                    last_errors = errs_t
+                except Exception as exc:
+                    logger.warning("Tertiary LLM (%s) failed: %s", self.tertiary_model, exc)
+                    last_errors = [f"Tertiary LLM error: {exc}"]
 
         return None, "failed", last_errors or ["No LLM provider succeeded"]

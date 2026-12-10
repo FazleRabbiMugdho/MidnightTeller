@@ -21,8 +21,11 @@ logger = logging.getLogger(__name__)
 
 def _ensure_provider_env(model: str, openai_key: str | None, google_key: str | None) -> None:
     """Populate provider API key env vars from Settings if not already exported."""
-    if model.startswith("openai/") and openai_key and not os.environ.get("OPENAI_API_KEY"):
-        os.environ["OPENAI_API_KEY"] = openai_key
+    if model.startswith("openai/") and openai_key:
+        if not os.environ.get("OPENAI_API_KEY"):
+            os.environ["OPENAI_API_KEY"] = openai_key
+        if openai_key.startswith("sk-or-v1-") and not os.environ.get("OPENAI_BASE_URL"):
+            os.environ["OPENAI_BASE_URL"] = "https://openrouter.ai/api/v1"
     elif model.startswith("google/") and google_key and not os.environ.get("GOOGLE_API_KEY"):
         os.environ["GOOGLE_API_KEY"] = google_key
 

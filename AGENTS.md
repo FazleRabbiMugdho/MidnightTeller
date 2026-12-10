@@ -16,7 +16,7 @@
 | **Wave 1 · T3** Gateway, Ledger & Load | M3 | **MERGED** (`87ff90e`) | `app/gateway/**`, `tools/load_test.py` |
 | **Black-Box Suite** | Team | **DONE** (`c4ab809`) | `tests/test_night_watch.py`, `docs/TESTCASES.md`, `pyproject.toml` |
 | **Wave 2 · Integration & E2E** | M3 | **DONE** (`7e3a9c8`) | `app/wiring.py`, `tests/integration/test_e2e.py` (75 offline tests green) |
-| **Wave 2 · Live LLM Tuning** | M2 | **DONE** | `openrouter/openai/gpt-4.1-mini` (`COMPILE_BUDGET_S=6.8`, `LLM_CALL_TIMEOUT_S=5.8`): `20/20`, `p50 2267 ms`, `p95 3498 ms` |
+| **Wave 2 · Live LLM Tuning** | M2 | **DONE** | Hedged compile `openrouter/openai/gpt-4.1` > `gpt-4.1-mini` > `google/gemini-2.5-flash`; live eval 20/20, p95 3094 ms; black-box 100/100. Groq llama-3.3 retired (404); Groq free tier 8k TPM too small. **OpenRouter key needs credit (>= $10).** |
 | **Wave 2 · Prod Deploy & Submit** | **IN PROGRESS** | **DEPLOYED** | Live at `https://midnightteller.onrender.com`; set Render env vars, verify HTTPS suite, submit `< 10:00 PM`, flip repo **private → public at 10:00–10:05 PM** |
 
 ## 2. Hard Invariants

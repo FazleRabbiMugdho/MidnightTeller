@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-import os
 from pathlib import Path
 from typing import Any
 
@@ -10,6 +9,7 @@ import httpx
 import pytest
 
 from app.compiler.llm import LLMCompilerClient
+from app.config import get_settings
 from app.contracts.rules import RuleBody, normalize_text
 from app.main import app
 from app.wiring import get_gateway
@@ -286,8 +286,9 @@ async def test_e2e_concurrent_nights_and_422_recovery(patched_llm) -> None:
 
 @pytest.mark.live
 async def test_e2e_night0_live_llm() -> None:
-    if not (os.getenv("OPENAI_API_KEY") or os.getenv("GOOGLE_API_KEY")):
-        pytest.skip("OPENAI_API_KEY and GOOGLE_API_KEY not configured")
+    s = get_settings()
+    if not (s.openrouter_api_key or s.openai_api_key or s.google_api_key or s.groq_api_key):
+        pytest.skip("No LLM API key configured")
     get_gateway.cache_clear()
     night0 = json.loads((_FIXTURES / "night0.json").read_text(encoding="utf-8"))
     async with app.router.lifespan_context(app):

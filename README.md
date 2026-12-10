@@ -20,15 +20,14 @@ uv run pytest -q
 | `ADMIN_TOKEN` | unset (`404` on `/debug/*`) | Bearer header (`X-Admin-Token`) for debug routes |
 | `SUPABASE_URL` | unset | Optional post-9:15 PM Supabase project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | unset | Optional post-9:15 PM Supabase service role key |
-| `OPENAI_API_KEY` | unset | Primary LLM provider key |
-| `GOOGLE_API_KEY` | unset | Fallback LLM provider key (Google Gemini) |
-| `OPENROUTER_API_KEY` | unset | OpenRouter API key (`openrouter/...` models) |
-| `GROQ_API_KEY` | unset | Groq API key (`groq/...` models) |
-| `LLM_MODEL` | `openai/gpt-4.1-mini` | Primary `instructor` model |
-| `LLM_FALLBACK_MODEL` | `google/gemini-2.5-flash` | Fallback `instructor` model |
-| `LLM_TERTIARY_MODEL` | unset | Optional third-tier fallback `instructor` model |
-| `COMPILE_BUDGET_S` | `5.5` | Hard per-ruleset compilation deadline (seconds) |
-| `LLM_CALL_TIMEOUT_S` | `4.0` | Per-provider LLM request timeout (seconds) |
+| `OPENROUTER_API_KEY` | unset | Key for `openrouter/*` models (primary and fallback) |
+| `GOOGLE_API_KEY` | unset | Key for `google/*` models (tertiary) |
+| `GROQ_API_KEY` / `OPENAI_API_KEY` | unset | Keys for `groq/*` / `openai/*` models, if configured |
+| `LLM_MODEL` | `openrouter/openai/gpt-4.1` (render.yaml) | Primary `instructor` model, starts at once |
+| `LLM_FALLBACK_MODEL` | `openrouter/openai/gpt-4.1-mini` (render.yaml) | Hedge model, starts at 2.0 s or when primary fails |
+| `LLM_TERTIARY_MODEL` | `google/gemini-2.5-flash` (render.yaml) | Last hedge, starts at 3.0 s or when earlier ones fail |
+| `COMPILE_BUDGET_S` | `5.5` | Hard per-ruleset compilation deadline (seconds); every provider call runs up to it |
+| `LLM_CALL_TIMEOUT_S` | `4.0` | Unused since hedged compile; kept for config compatibility |
 | `SUPABASE_TIMEOUT_S` | `0.3` | Fail-open timeout for optional Supabase cache lookups |
 | `SESSION_IDLE_EVICT_S` | `7200` | Idle session eviction threshold (seconds) |
 | `LOG_LEVEL` | `INFO` | Python logging level |

@@ -9,13 +9,17 @@ services:
     envVars:
       - key: ADMIN_TOKEN
         sync: false
-      - key: OPENAI_API_KEY
+      - key: OPENROUTER_API_KEY
         sync: false
       - key: GOOGLE_API_KEY
         sync: false
+      - key: GROQ_API_KEY
+        sync: false
       - key: LLM_MODEL
-        value: openai/gpt-4.1-mini
+        value: openrouter/openai/gpt-4.1
       - key: LLM_FALLBACK_MODEL
+        value: openrouter/openai/gpt-4.1-mini
+      - key: LLM_TERTIARY_MODEL
         value: google/gemini-2.5-flash
       - key: COMPILE_BUDGET_S
         value: "5.5"

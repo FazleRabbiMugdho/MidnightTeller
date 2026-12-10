@@ -27,7 +27,8 @@ _FEATURE_IMPLICIT_DIGITS: dict[str, tuple[int, ...]] = {
 _QUOTED_RE = re.compile(r'"([^"]*)"')
 _AGE_RANGE_RE = re.compile(r"\b(?:18-25|26-35|36-45|46-59)\b")
 _SIXTY_PLUS_RE = re.compile(r"\b60\+")
-_INT_RE = re.compile(r"(?<![A-Za-z0-9_.])-?\d+(?![A-Za-z0-9_.])")
+# A sentence-ending period ("over 50000.") must not hide the number; only a decimal point does.
+_INT_RE = re.compile(r"(?<![A-Za-z0-9_.])-?\d+(?![A-Za-z0-9_]|\.\d)")
 
 
 def extract_quoted_strings(text: str) -> list[str]:

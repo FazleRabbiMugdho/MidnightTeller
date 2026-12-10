@@ -2,7 +2,7 @@ from app.contracts.compiler import RuleCompiler
 from app.contracts.engine import RuleEngine
 from app.contracts.gateway import Gateway
 from app.contracts.storage import Journal, SessionRecovery
-from app.mocks.gateway import MockGateway
+from app.gateway.gateway import RealGateway
 
 
 def build_gateway(
@@ -11,4 +11,4 @@ def build_gateway(
     journal: Journal,
     recovery: SessionRecovery,
 ) -> Gateway:
-    return MockGateway()
+    return RealGateway(engine=engine, compiler=compiler, journal=journal, recovery=recovery)

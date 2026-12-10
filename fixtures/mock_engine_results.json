@@ -1,0 +1,15 @@
+{
+  "S-014:6": {
+    "decision": "HOLD",
+    "reason_codes": ["ACCOUNT_TAKEOVER"],
+    "matched_rules": ["R-ATO-03"],
+    "freeze": false,
+    "facts": {
+      "f.mins_since_sim_swap": 15,
+      "counterparty.is_new": true,
+      "f.out_count_10m": 0,
+      "f.failed_logins_45m": 2
+    },
+    "explanation": "HOLD by R-ATO-03 (ACCOUNT_TAKEOVER); facts: f.mins_since_sim_swap=15, counterparty.is_new=true, f.out_count_10m=0, f.failed_logins_45m=2."
+  }
+}

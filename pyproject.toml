@@ -1,0 +1,33 @@
+[project]
+name = "night-watch"
+version = "0.1.0"
+description = "Night Watch real-time fraud rule engine for Byte City AI Hackathon"
+readme = "README.md"
+authors = [
+    { name = "Mahim Abdullah Rianto", email = "mahim.cse.20230104015@aust.edu" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.166.0",
+    "google-genai>=3.9.0",
+    "httpx>=0.29.0",
+    "instructor[google-genai]>=1.9",
+    "openai>=3.66.0",
+    "pydantic>=2.8",
+    "pydantic-settings>=2.16.4",
+    "python-dotenv>=1.2.4",
+    "uvicorn[standard]>=0.56.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "respx>=0.23.1",
+    "rich>=15.0.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["."]

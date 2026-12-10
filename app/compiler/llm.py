@@ -85,7 +85,11 @@ class LLMCompilerClient:
             if model.startswith("groq/"):
                 key = self._groq_key or os.environ.get("GROQ_API_KEY")
                 raw = AsyncOpenAI(api_key=key, base_url="https://api.groq.com/openai/v1")
-                client = instructor.from_openai(raw, model=model.removeprefix("groq/"))
+                client = instructor.from_openai(
+                    raw,
+                    model=model.removeprefix("groq/"),
+                    mode=instructor.Mode.JSON,
+                )
             elif model.startswith("openrouter/"):
                 key = self._openrouter_key or self._openai_key or os.environ.get("OPENROUTER_API_KEY") or os.environ.get("OPENAI_API_KEY")
                 raw = AsyncOpenAI(api_key=key, base_url="https://openrouter.ai/api/v1")

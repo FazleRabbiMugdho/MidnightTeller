@@ -105,7 +105,7 @@ async def test_slow_primary_is_hedged_by_fallback() -> None:
     body, src, errs = await client.compile_one(_SAMPLE_TEXT, t0 + 5.5)
     assert (src, errs) == ("llm:google/gemini-2.5-flash", [])
     assert body is not None
-    assert monotonic() - t0 < 3.0  # fallback launched at the 2.0 s hedge, not after primary's timeout
+    assert monotonic() - t0 < 4.5  # fallback launched at the 3.5 s hedge, not after primary's timeout
 
 
 async def test_fast_failures_retry_within_budget() -> None:

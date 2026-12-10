@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     llm_model: str = "openrouter/openai/gpt-4.1"
     llm_fallback_model: str = "openrouter/openai/gpt-4.1-mini"
     llm_tertiary_model: str | None = "google/gemini-2.5-flash"
-    compile_budget_s: float = 5.5
+    compile_budget_s: float = 6.5
     llm_call_timeout_s: float = 4.0
     supabase_timeout_s: float = 0.3
     session_idle_evict_s: int = 7200

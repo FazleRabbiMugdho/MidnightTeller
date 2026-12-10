@@ -37,6 +37,10 @@ class RealRuleCompiler:
         self._budget_s = budget_s if budget_s is not None else get_settings().compile_budget_s
         self._inflight: dict[str, asyncio.Task[tuple[RuleBody | None, str, list[str]]]] = {}
 
+    async def warmup(self) -> None:
+        """Warm up the underlying LLM compiler clients and connection pools."""
+        await self._llm.warmup()
+
     async def _compile_and_cache(
         self,
         text: str,

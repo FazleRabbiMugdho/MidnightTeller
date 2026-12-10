@@ -75,6 +75,7 @@ class LLMCompilerClient:
         self._groq_key = settings.groq_api_key
         self._openrouter_key = settings.openrouter_api_key
         self._clients: dict[str, Any] = {}
+        self._openrouter_raw: AsyncOpenAI | None = None
 
     def _get_client(self, model: str) -> Any | None:
         if model in self._clients:
@@ -99,6 +100,7 @@ class LLMCompilerClient:
             elif model.startswith("openrouter/"):
                 key = self._openrouter_key or self._openai_key or os.environ.get("OPENROUTER_API_KEY") or os.environ.get("OPENAI_API_KEY")
                 raw = AsyncOpenAI(api_key=key, base_url="https://openrouter.ai/api/v1")
+                self._openrouter_raw = raw
                 client = instructor.from_openai(raw, model=model.removeprefix("openrouter/"))
             else:
                 _ensure_provider_env(model, self._openai_key, self._google_key)
@@ -108,6 +110,18 @@ class LLMCompilerClient:
             return None
         self._clients[model] = client
         return client
+
+    async def warmup(self) -> None:
+        """Pre-build prompt, initialize provider clients, and warm TLS pool before traffic."""
+        build_system_prompt()
+        for model in (self.primary_model, self.fallback_model, self.tertiary_model):
+            if model:
+                await asyncio.to_thread(self._get_client, model)
+        if self._openrouter_raw is not None:
+            try:
+                await asyncio.wait_for(self._openrouter_raw.models.list(), timeout=2.0)
+            except Exception as exc:
+                logger.debug("OpenRouter warmup ignored: %s", exc)
 
     async def _call_provider(
         self,

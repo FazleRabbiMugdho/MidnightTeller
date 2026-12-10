@@ -19,6 +19,13 @@ logging.basicConfig(level=settings.log_level)
 async def lifespan(_app: FastAPI):
     gw = get_gateway()
     await gw.startup()
+    compiler = getattr(gw, "_compiler", None)
+    warmup = getattr(compiler, "warmup", None)
+    if callable(warmup):
+        try:
+            await warmup()
+        except Exception as exc:
+            logging.getLogger(__name__).warning("Compiler warmup failed (ignored): %s", exc)
     try:
         yield
     finally:

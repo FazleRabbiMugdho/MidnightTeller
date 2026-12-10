@@ -24,8 +24,8 @@ uv run pytest -q
 | `GOOGLE_API_KEY` | unset | Key for `google/*` models (tertiary) |
 | `GROQ_API_KEY` / `OPENAI_API_KEY` | unset | Keys for `groq/*` / `openai/*` models, if configured |
 | `LLM_MODEL` | `openrouter/openai/gpt-4.1` (render.yaml) | Primary `instructor` model, starts at once |
-| `LLM_FALLBACK_MODEL` | `openrouter/openai/gpt-4.1-mini` (render.yaml) | Hedge model, starts at 2.0 s or when primary fails |
-| `LLM_TERTIARY_MODEL` | `google/gemini-2.5-flash` (render.yaml) | Last hedge, starts at 3.0 s or when earlier ones fail |
+| `LLM_FALLBACK_MODEL` | `openrouter/openai/gpt-4.1-mini` (render.yaml) | Hedge model, starts at 3.5 s or when primary fails |
+| `LLM_TERTIARY_MODEL` | `google/gemini-2.5-flash` (render.yaml) | Last hedge, starts at 4.5 s or when earlier ones fail |
 | `COMPILE_BUDGET_S` | `5.5` | Hard per-ruleset compilation deadline (seconds); every provider call runs up to it |
 | `LLM_CALL_TIMEOUT_S` | `4.0` | Unused since hedged compile; kept for config compatibility |
 | `SUPABASE_TIMEOUT_S` | `0.3` | Fail-open timeout for optional Supabase cache lookups |

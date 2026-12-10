@@ -20,7 +20,10 @@ from app.contracts.rules import RuleBody, Then
 logger = logging.getLogger(__name__)
 
 # Seconds after compile start at which tier N (primary, fallback, tertiary) launches if no earlier tier has answered.
-_HEDGE_DELAYS_S = (0.0, 2.0, 3.0)
+# gpt-4.1 p95 is ~3.1 s, so hedging at 3.5 s pays for a second model only on slow calls; failures still launch at once.
+_HEDGE_DELAYS_S = (0.0, 3.5, 4.5)
+# Prefer OpenAI's own endpoint on OpenRouter so its prompt cache (75% off the ~5.5k-token system prompt) can hit.
+_OPENROUTER_EXTRA_BODY = {"provider": {"order": ["openai"], "allow_fallbacks": True}}
 
 
 def _ensure_provider_env(model: str, openai_key: str | None, google_key: str | None) -> None:
@@ -119,6 +122,7 @@ class LLMCompilerClient:
                 response_model=LLMRule,
                 temperature=0,
                 max_retries=1,
+                **({"extra_body": _OPENROUTER_EXTRA_BODY} if model.startswith("openrouter/openai/") else {}),
             ),
             timeout=max(0.1, timeout_s),
         )

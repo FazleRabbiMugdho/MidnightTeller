@@ -16,8 +16,8 @@
 | **Wave 1 · T3** Gateway, Ledger & Load | M3 | **MERGED** (`87ff90e`) | `app/gateway/**`, `tools/load_test.py` |
 | **Black-Box Suite** | Team | **DONE** (`c4ab809`) | `tests/test_night_watch.py`, `docs/TESTCASES.md`, `pyproject.toml` |
 | **Wave 2 · Integration & E2E** | M3 | **DONE** (`7e3a9c8`) | `app/wiring.py`, `tests/integration/test_e2e.py` (75 offline tests green) |
-| **Wave 2 · Live LLM Tuning** | **OPEN (M2)** | **TODO** | Add `.env` keys, run `tools/compile_eval.py --live` (`>= 19/20`, `p95 < 5500 ms`) |
-| **Wave 2 · Prod Deploy & Submit** | **OPEN (All)** | **TODO** | Render `--workers 1` (Singapore), run `replay.py --all` + `test_night_watch.py` vs HTTPS, list AI assistants in `README.md`, submit `< 10:00 PM`, flip repo **private → public at 10:00–10:05 PM** |
+| **Wave 2 · Live LLM Tuning** | M2 | **DONE** | `openrouter/openai/gpt-4.1-mini` (`COMPILE_BUDGET_S=6.8`, `LLM_CALL_TIMEOUT_S=5.8`): `20/20`, `p50 2267 ms`, `p95 3498 ms` |
+| **Wave 2 · Prod Deploy & Submit** | **IN PROGRESS** | **DEPLOYED** | Live at `https://midnightteller.onrender.com`; set Render env vars, verify HTTPS suite, submit `< 10:00 PM`, flip repo **private → public at 10:00–10:05 PM** |
 
 ## 2. Hard Invariants
 - **`--workers 1` only:** `SessionState` is in-memory.

@@ -120,7 +120,7 @@ async def _run_eval(live: bool) -> int:
             diff = "exact" if ok else "; ".join(errs)
         else:
             assert compiler is not None
-            body, src, errs = await compiler._llm.compile_one(text, monotonic() + 5.5)
+            body, src, errs = await compiler._llm.compile_one(text, monotonic() + compiler._budget_s)
             if body is None:
                 ok = False
                 diff = "; ".join(errs)

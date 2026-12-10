@@ -32,6 +32,11 @@ app.include_router(track2_router)
 app.include_router(track3_router)
 
 
+@app.get("/", include_in_schema=False)
+async def root() -> dict[str, str]:
+    return {"service": "Night Watch", "status": "ok"}
+
+
 @app.exception_handler(Exception)
 async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
     logging.getLogger(__name__).exception("Unhandled error on %s", request.url.path)

@@ -21,9 +21,12 @@ uv run pytest -q
 | `SUPABASE_URL` | unset | Optional post-9:15 PM Supabase project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | unset | Optional post-9:15 PM Supabase service role key |
 | `OPENAI_API_KEY` | unset | Primary LLM provider key |
-| `GOOGLE_API_KEY` | unset | Fallback LLM provider key |
+| `GOOGLE_API_KEY` | unset | Fallback LLM provider key (Google Gemini) |
+| `OPENROUTER_API_KEY` | unset | OpenRouter API key (`openrouter/...` models) |
+| `GROQ_API_KEY` | unset | Groq API key (`groq/...` models) |
 | `LLM_MODEL` | `openai/gpt-4.1-mini` | Primary `instructor` model |
 | `LLM_FALLBACK_MODEL` | `google/gemini-2.5-flash` | Fallback `instructor` model |
+| `LLM_TERTIARY_MODEL` | unset | Optional third-tier fallback `instructor` model |
 | `COMPILE_BUDGET_S` | `5.5` | Hard per-ruleset compilation deadline (seconds) |
 | `LLM_CALL_TIMEOUT_S` | `4.0` | Per-provider LLM request timeout (seconds) |
 | `SUPABASE_TIMEOUT_S` | `0.3` | Fail-open timeout for optional Supabase cache lookups |
@@ -98,5 +101,5 @@ night-watch/
 
 ## AI Coding Assistants Used
 
-- **Antigravity (Google DeepMind agentic coding assistant):** used for Wave 0 scaffolding, Track 1 rule engine & replay harness, Wave 2 integration (`app/wiring.py`, `tests/integration/test_e2e.py`), and verification.
-- **Claude Code / Codex:** used by teammates during parallel Wave 1 Track 2 (LLM rule compiler) and Track 3 (gateway, sequencer, ledger) development and black-box test suite creation.
+- **Antigravity (Google DeepMind agentic coding assistant):** used for Wave 0 scaffolding, Track 1 rule engine & replay harness, Track 2 LLM rule compiler & live `compile_eval.py` tuning (`20/20`), `TESTCASES.md` & black-box test suite (`tests/test_night_watch.py`), Wave 2 integration (`app/wiring.py`, `tests/integration/test_e2e.py`), and deployment verification.
+- **Claude Code / Codex:** used by teammates during parallel Wave 1 Track 3 (gateway, sequencer, ledger), provider fallback routing, and repository documentation.

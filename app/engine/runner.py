@@ -8,7 +8,7 @@ from app.engine.evaluator import eval_condition
 from app.engine.facts import MISSING, Resolver
 
 SEVERITY: dict[str, int] = {"APPROVE": 0, "HOLD": 1, "DECLINE": 2}
-REASON_POLICY = "all_matched"  # alternative: "decisive_only"
+REASON_POLICY = "decisive_only"  # alternative: "all_matched"
 
 
 class RealRuleEngine:

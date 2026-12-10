@@ -1,6 +1,6 @@
 from app.contracts.engine import RuleEngine
-from app.mocks.engine import MockRuleEngine
+from app.engine.runner import RealRuleEngine
 
 
 def build_engine() -> RuleEngine:
-    return MockRuleEngine()
+    return RealRuleEngine()

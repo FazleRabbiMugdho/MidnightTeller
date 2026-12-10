@@ -149,7 +149,12 @@ class Resolver:
         feature_fn: Callable[[str, EvalContext], Any] | None = None,
     ) -> None:
         self._ctx = ctx
-        self._feature_fn = feature_fn or (lambda _name, _ctx: MISSING)
+        if feature_fn is None:
+            from app.engine.features import compute_feature
+
+            self._feature_fn: Callable[[str, EvalContext], Any] = compute_feature
+        else:
+            self._feature_fn = feature_fn
         self._cache: dict[str, Any] = {}
 
     def get(self, name: str) -> Any:

@@ -54,9 +54,17 @@ def nodes_to_condition(root: str, nodes: list[LLMNode]) -> dict[str, Any]:
                     try:
                         value = json.loads(node.value_json)
                     except json.JSONDecodeError as exc:
-                        raise ConversionError(
-                            f"Leaf node {node_id!r} invalid value_json {node.value_json!r}: {exc}"
-                        ) from exc
+                        if '\\"' in node.value_json:
+                            try:
+                                value = json.loads(node.value_json.replace('\\"', '"'))
+                            except json.JSONDecodeError:
+                                raise ConversionError(
+                                    f"Leaf node {node_id!r} invalid value_json {node.value_json!r}: {exc}"
+                                ) from exc
+                        else:
+                            raise ConversionError(
+                                f"Leaf node {node_id!r} invalid value_json {node.value_json!r}: {exc}"
+                            ) from exc
                 return {"fact": node.fact, "op": node.op, "value": value}
             raise ConversionError(f"Unknown node kind: {node.kind!r}")
         finally:

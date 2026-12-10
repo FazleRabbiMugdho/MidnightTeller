@@ -98,4 +98,5 @@ night-watch/
 
 ## AI Coding Assistants Used
 
-- **Antigravity (Google DeepMind agentic coding assistant):** used for Wave 0 scaffolding, architecture planning, and verification. *(Track 1/2/3 assistants will be appended in Wave 2 before submission.)*
+- **Antigravity (Google DeepMind agentic coding assistant):** used for Wave 0 scaffolding, Track 1 rule engine & replay harness, Wave 2 integration (`app/wiring.py`, `tests/integration/test_e2e.py`), and verification.
+- **Claude Code / Codex:** used by teammates during parallel Wave 1 Track 2 (LLM rule compiler) and Track 3 (gateway, sequencer, ledger) development and black-box test suite creation.
